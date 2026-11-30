@@ -362,6 +362,21 @@ ul { list-style: none; }
 }
 .nav-item .nav-icon { font-size: 15px; width: 20px; text-align: center; opacity: 0.72; flex-shrink: 0; }
 .nav-item.active .nav-icon { opacity: 1; color: #6366f1; }
+/* 侧边栏「更多功能」折叠分组：只收起入口，模块本身不删除 */
+.nav-more-head {
+  display: flex; align-items: center; gap: 11px; padding: 9px 13px;
+  border-radius: var(--radius-sm); color: var(--muted);
+  font-size: var(--fs-sm); font-weight: var(--fw-medium);
+  cursor: pointer; user-select: none; margin-top: 6px; margin-bottom: 2px;
+  transition: all var(--transition); border-top: 1px dashed var(--rule);
+}
+.nav-more-head:hover { background: rgba(99,102,241,0.06); color: var(--ink); }
+.nav-more-head .nav-icon { font-size: 15px; width: 20px; text-align: center; opacity: 0.6; flex-shrink: 0; }
+.nav-more-head .nav-arrow { margin-left: auto; font-size: 10px; opacity: 0.6; transition: transform 0.2s ease; }
+.nav-more-head.open .nav-arrow { transform: rotate(90deg); }
+.nav-more-body { display: none; padding-left: 8px; }
+.nav-more-body.open { display: block; }
+.nav-more-body .nav-item { font-size: var(--fs-xs); padding: 7px 12px; opacity: 0.92; }
 .sidebar-footer { padding: 14px 22px 0; border-top: 1px solid var(--rule); margin: 0 14px; padding-top: 14px; }
 .sidebar-footer .footer-text { font-size: var(--fs-xs); color: var(--muted-light); text-align: center; letter-spacing: 0.01em; }
 .main { flex: 1; margin-left: var(--sidebar-w); padding: var(--sp-10) var(--sp-10) var(--sp-12); max-width: 1280px; }
@@ -2559,6 +2574,10 @@ body.dark .topbar { background: var(--glass-bg-strong); }
 @media (max-width: 1023px) and (min-width: 769px) {
   :root { --sidebar-w: 68px; }
   .sidebar-logo .logo-text, .sidebar-theme-row, .nav-section-label, .nav-item:not(.active) .nav-icon + span, .sidebar-footer { display: none; }
+  .nav-more-head { justify-content: center; padding: 9px 0; border-top: none; }
+  .nav-more-head .nm-label, .nav-more-head .nav-arrow { display: none; }
+  .nav-more-body { padding-left: 0; }
+  .nav-more-body .nav-item { justify-content: center; }
   .nav-item { justify-content: center; }
   .sidebar-logo { justify-content: center; padding: 0 0 24px; }
   .widget-grid { grid-template-columns: repeat(2, 1fr); }
@@ -4489,24 +4508,28 @@ body.focus-mode .focus-station {
     <div class="nav-items">
       <div class="nav-item active" data-section="dashboard"><span class="nav-icon">◈</span> 仪表盘</div>
       <div class="nav-item" data-section="tasks"><span class="nav-icon">✓</span> 任务管理</div>
-      <div class="nav-item" data-section="pomodoro"><span class="nav-icon">◐</span> 番茄钟</div>
-      <div class="nav-item" data-section="habits"><span class="nav-icon">◉</span> 习惯打卡</div>
-      <div class="nav-item" data-section="life"><span class="nav-icon">★</span> 生活管理</div>
-      <div class="nav-item" data-section="feynman"><span class="nav-icon">✦</span> 费曼练习</div>
-      <div class="nav-item" data-section="media"><span class="nav-icon">◈</span> 自媒体</div>
-      <div class="nav-item" data-section="topics"><span class="nav-icon">◆</span> 热点追踪</div>
-      <div class="nav-item" data-section="news"><span class="nav-icon">❖</span> 资讯日报</div>
-      <div class="nav-item" data-section="review"><span class="nav-icon">❏</span> 每日复盘</div>
-      <div class="nav-item" data-section="stats"><span class="nav-icon">▤</span> 数据统计</div>
-      <div class="nav-item" data-section="achievements" style="display:none"><span class="nav-icon">🏆</span> 成就徽章</div>
-      <div class="nav-item" data-section="huangli"><span class="nav-icon">📜</span> 黄道吉日</div>
-      <div class="nav-item" data-section="liunian"><span class="nav-icon">🔮</span> 流年运势</div>
-      <div class="nav-item" data-section="horoscope"><span class="nav-icon">⚖</span> 星座运势</div>
-      <div class="nav-item" data-section="mahjong"><span class="nav-icon">🀄</span> 麻将运势</div>
-      <div class="nav-item" data-section="period"><span class="nav-icon">🩸</span> 经期记录</div>
-      <div class="nav-item" data-section="jobtracker"><span class="nav-icon">💼</span> 求职跟踪</div>
+      <div class="nav-item" data-section="jobtracker"><span class="nav-icon">💼</span> 客户台账</div>
       <div class="nav-item" data-section="knowledge"><span class="nav-icon">📖</span> 知识库</div>
+      <div class="nav-item" data-section="period"><span class="nav-icon">🩸</span> 经期记录</div>
       <div class="nav-item" data-section="settings"><span class="nav-icon">⚙</span> 设置</div>
+      <div class="nav-more-head" id="navMoreHead" onclick="toggleNavMore()">
+        <span class="nav-icon">⋯</span> <span class="nm-label">更多功能</span> <span class="nav-arrow">▶</span>
+      </div>
+      <div class="nav-more-body" id="navMoreBody">
+        <div class="nav-item" data-section="pomodoro"><span class="nav-icon">◐</span> 番茄钟</div>
+        <div class="nav-item" data-section="habits"><span class="nav-icon">◉</span> 习惯打卡</div>
+        <div class="nav-item" data-section="life"><span class="nav-icon">★</span> 生活管理</div>
+        <div class="nav-item" data-section="feynman"><span class="nav-icon">✦</span> 费曼练习</div>
+        <div class="nav-item" data-section="media"><span class="nav-icon">◈</span> 自媒体</div>
+        <div class="nav-item" data-section="topics"><span class="nav-icon">◆</span> 热点追踪</div>
+        <div class="nav-item" data-section="news"><span class="nav-icon">❖</span> 资讯日报</div>
+        <div class="nav-item" data-section="review"><span class="nav-icon">❏</span> 每日复盘</div>
+        <div class="nav-item" data-section="stats"><span class="nav-icon">▤</span> 数据统计</div>
+        <div class="nav-item" data-section="horoscope"><span class="nav-icon">⚖</span> 星座运势</div>
+        <div class="nav-item" data-section="huangli"><span class="nav-icon">📜</span> 黄道吉日</div>
+        <div class="nav-item" data-section="liunian"><span class="nav-icon">🔮</span> 流年运势</div>
+        <div class="nav-item" data-section="mahjong"><span class="nav-icon">🀄</span> 麻将运势</div>
+      </div>
     </div>
     <div class="sidebar-footer">
       <div class="footer-text">数据本地存储 · v4.0</div>
@@ -5003,53 +5026,54 @@ body.focus-mode .focus-station {
       </div>
     </section>
     <section class="section" id="jobtracker">
-      <h1 class="page-title">💼 求职跟踪</h1>
-      <p class="page-sub">投递记录 · 状态管理 · 转化漏斗 · 跟进提醒</p>
+      <h1 class="page-title">💼 客户台账</h1>
+      <p class="page-sub">客户记录 · 阶段管理 · 转化漏斗 · 跟进提醒</p>
 
       <!-- 统计面板 -->
       <div class="page-metrics" id="jtMetrics"></div>
 
       <!-- 添加/编辑表单 -->
       <div class="jt-card jt-form-card">
-        <div class="jt-card-title" id="jtFormTitle">➕ 新增投递</div>
+        <div class="jt-card-title" id="jtFormTitle">➕ 新增客户</div>
         <div class="jt-form-grid">
           <div class="jt-field">
-            <label>公司名称</label>
-            <input type="text" id="jtCompany" placeholder="例如：字节跳动" maxlength="60">
+            <label>客户名称</label>
+            <input type="text" id="jtCompany" placeholder="例如：某某集团 / 张总" maxlength="60">
           </div>
           <div class="jt-field">
-            <label>岗位名称</label>
-            <input type="text" id="jtPosition" placeholder="例如：前端工程师" maxlength="60">
+            <label>需求 / 产品</label>
+            <input type="text" id="jtPosition" placeholder="例如：飞书企业版 + 豆包" maxlength="60">
           </div>
           <div class="jt-field">
-            <label>投递日期</label>
+            <label>预计签约</label>
             <input type="date" id="jtDate">
           </div>
           <div class="jt-field">
-            <label>渠道</label>
+            <label>来源渠道</label>
             <select id="jtChannel">
-              <option value="Boss直聘">Boss直聘</option>
-              <option value="猎聘">猎聘</option>
-              <option value="拉勾">拉勾</option>
-              <option value="前程无忧">前程无忧</option>
+              <option value="转介绍">转介绍</option>
+              <option value="官网线索">官网线索</option>
+              <option value="活动获取">活动获取</option>
+              <option value="飞书商机">飞书商机</option>
+              <option value="老客户复购">老客户复购</option>
               <option value="其他">其他</option>
             </select>
           </div>
           <div class="jt-field">
-            <label>状态</label>
+            <label>阶段</label>
             <select id="jtStatus">
-              <option value="已投递">已投递</option>
-              <option value="已读">已读</option>
-              <option value="面试中">面试中</option>
-              <option value="面试完">面试完</option>
-              <option value="offer">offer</option>
-              <option value="已拒">已拒</option>
-              <option value="拒绝">拒绝</option>
+              <option value="初次接触">初次接触</option>
+              <option value="需求确认">需求确认</option>
+              <option value="方案报价">方案报价</option>
+              <option value="商务谈判">商务谈判</option>
+              <option value="已签约">已签约</option>
+              <option value="暂缓">暂缓</option>
+              <option value="已流失">已流失</option>
             </select>
           </div>
           <div class="jt-field jt-field-note">
-            <label>备注（面试反馈等）</label>
-            <textarea id="jtNote" rows="2" placeholder="HR反馈、面试感受、薪资范围…" maxlength="300"></textarea>
+            <label>备注（跟进记录、关键人、预算等）</label>
+            <textarea id="jtNote" rows="2" placeholder="决策人、预算、竞品、下次跟进时间…" maxlength="300"></textarea>
           </div>
         </div>
         <div class="jt-form-actions">
@@ -5063,16 +5087,16 @@ body.focus-mode .focus-station {
       <div class="jt-card jt-filter-card">
         <div class="jt-filter-row">
           <div class="jt-filter-group">
-            <span class="jt-filter-label">状态</span>
+            <span class="jt-filter-label">阶段</span>
             <div class="jt-chips" id="jtFilterStatus">
               <button class="jt-chip active" data-st="all">全部</button>
-              <button class="jt-chip" data-st="已投递">已投递</button>
-              <button class="jt-chip" data-st="已读">已读</button>
-              <button class="jt-chip" data-st="面试中">面试中</button>
-              <button class="jt-chip" data-st="面试完">面试完</button>
-              <button class="jt-chip" data-st="offer">offer</button>
-              <button class="jt-chip" data-st="已拒">已拒</button>
-              <button class="jt-chip" data-st="拒绝">拒绝</button>
+              <button class="jt-chip" data-st="初次接触">初次接触</button>
+              <button class="jt-chip" data-st="需求确认">需求确认</button>
+              <button class="jt-chip" data-st="方案报价">方案报价</button>
+              <button class="jt-chip" data-st="商务谈判">商务谈判</button>
+              <button class="jt-chip" data-st="已签约">已签约</button>
+              <button class="jt-chip" data-st="暂缓">暂缓</button>
+              <button class="jt-chip" data-st="已流失">已流失</button>
             </div>
           </div>
           <div class="jt-filter-group jt-date-group">
@@ -5089,13 +5113,13 @@ body.focus-mode .focus-station {
       <!-- 记录列表 -->
       <div class="jt-card jt-list-card">
         <div class="jt-list-head">
-          <div class="jt-list-title">📋 投递记录</div>
+          <div class="jt-list-title">📋 客户列表</div>
           <div class="jt-list-count" id="jtListCount">共 0 条</div>
         </div>
         <div class="jt-list" id="jtList"></div>
         <div class="jt-empty" id="jtEmpty" style="display:none">
           <div class="jt-empty-icon">📭</div>
-          <div>暂无投递记录，从上方表单开始记录吧</div>
+          <div>暂无客户记录，从上方表单开始记录吧</div>
         </div>
       </div>
     </section>
@@ -5388,8 +5412,8 @@ body.focus-mode .focus-station {
     <div class="mobile-nav-items">
       <div class="mn-item active" data-section="dashboard"><span class="mn-icon">◈</span>仪表盘</div>
       <div class="mn-item" data-section="tasks"><span class="mn-icon">✓</span>任务</div>
-      <div class="mn-item" data-section="huangli"><span class="mn-icon">📜</span>黄历</div>
-      <div class="mn-item" data-section="horoscope"><span class="mn-icon">⚖</span>星座</div>
+      <div class="mn-item" data-section="jobtracker"><span class="mn-icon">💼</span>客户</div>
+      <div class="mn-item" data-section="knowledge"><span class="mn-icon">📖</span>知识</div>
       <div class="mn-item" id="moreTabBtn"><span class="mn-icon">⋯</span>更多</div>
     </div>
   </nav>
@@ -5411,7 +5435,7 @@ body.focus-mode .focus-station {
       <div class="ms-item" data-section="mahjong"><span class="ms-icon">🀄</span><span class="ms-label">麻将运势</span></div>
       <div class="ms-item" data-section="period"><span class="ms-icon">🩸</span><span class="ms-label">经期记录</span></div>
       <div class="ms-item" data-section="liunian"><span class="ms-icon">🔮</span><span class="ms-label">流年运势</span></div>
-      <div class="ms-item" data-section="jobtracker"><span class="ms-icon">💼</span><span class="ms-label">求职跟踪</span></div>
+      <div class="ms-item" data-section="jobtracker"><span class="ms-icon">💼</span><span class="ms-label">客户台账</span></div>
       <div class="ms-item" data-section="knowledge"><span class="ms-icon">📖</span><span class="ms-label">知识库</span></div>
       <div class="ms-item" data-section="settings"><span class="ms-icon">⚙</span><span class="ms-label">设置</span></div>
     </div>
@@ -5959,7 +5983,7 @@ const SECTION_NAMES = {
   dashboard:'仪表盘', tasks:'任务管理', pomodoro:'番茄钟', habits:'习惯打卡',
   life:'生活管理', feynman:'费曼练习', media:'自媒体', topics:'热点追踪',
   news:'资讯日报', review:'每日复盘', stats:'数据统计', achievements:'成就徽章',
-  huangli:'黄道吉日', liunian:'流年运势', horoscope:'星座运势', mahjong:'麻将运势', jobtracker:'求职跟踪', knowledge:'知识库', settings:'设置'
+  huangli:'黄道吉日', liunian:'流年运势', horoscope:'星座运势', mahjong:'麻将运势', jobtracker:'客户台账', knowledge:'知识库', settings:'设置'
 };
 function updateTopbarBadge() {
   const today = todayStr();
@@ -5988,7 +6012,7 @@ const SEARCH_SECTIONS = [
   { id:'liunian',   name:'流年运势', icon:'🔮', aliases:['流年','运势','十神','八字','命理','甲辰','日主','食神','伤官','偏财','正财'] },
   { id:'horoscope', name:'星座运势', icon:'⚖', aliases:['星座','运势','星运','horo','libra','天秤','占星'] },
   { id:'mahjong',   name:'麻将运势', icon:'🀄', aliases:['麻将','牌局','mahjong','财神','方位','打麻将','吉时'] },
-  { id:'jobtracker', name:'求职跟踪', icon:'💼', aliases:['求职','投递','简历','job','面试','offer','岗位','公司','工作'] },
+  { id:'jobtracker', name:'客户台账', icon:'💼', aliases:['客户','台账','商机','线索','跟进','签约','需求','job','工作'] },
   { id:'knowledge', name:'知识库',   icon:'📖', aliases:['知识库','笔记','知识','para','项目','领域','资源','归档','标签','markdown'] },
   { id:'settings',  name:'设置',     icon:'⚙', aliases:['设置','setting','配置','偏好','齿轮'] },
 ];
@@ -6212,7 +6236,7 @@ function sectionName(id){
   return ({tasks:'任务管理',habits:'习惯打卡',news:'资讯日报',topics:'热点追踪',
     dashboard:'仪表盘',pomodoro:'番茄钟',life:'生活管理',feynman:'费曼练习',
     media:'自媒体',review:'每日复盘',stats:'数据统计',huangli:'黄道吉日',liunian:'流年运势',
-    horoscope:'星座运势',mahjong:'麻将运势',jobtracker:'求职跟踪',knowledge:'知识库',settings:'设置'})[id]||'工作台';
+    horoscope:'星座运势',mahjong:'麻将运势',jobtracker:'客户台账',knowledge:'知识库',settings:'设置'})[id]||'工作台';
 }
 // 点击页面其他地方时收起下拉
 document.addEventListener('click', function(e){
@@ -6641,13 +6665,30 @@ document.querySelectorAll('.ms-item').forEach(item => {
     }
   });
 });
-// 同步：mn-item 激活时，如果当前 section 不在底部5个核心 tab，更多按钮高亮
+// 侧边栏「更多功能」折叠分组：展开/收起 + 记住上次状态
+function toggleNavMore(force) {
+  const head = document.getElementById('navMoreHead');
+  const body = document.getElementById('navMoreBody');
+  if (!head || !body) return;
+  const willOpen = (typeof force === 'boolean') ? force : !body.classList.contains('open');
+  body.classList.toggle('open', willOpen);
+  head.classList.toggle('open', willOpen);
+  try { localStorage.setItem('wb4_nav_more_open', willOpen ? '1' : '0'); } catch(e) {}
+}
+// 跳转到分组内的模块时自动展开，避免"点了没反应"
+function syncNavMore(name) {
+  const body = document.getElementById('navMoreBody');
+  if (body && body.querySelector('[data-section="' + name + '"]')) toggleNavMore(true);
+}
+try { if (localStorage.getItem('wb4_nav_more_open') === '1') toggleNavMore(true); } catch(e) {}
+// 同步：mn-item 激活时，如果当前 section 不在底部核心 tab，更多按钮高亮
 const _origSwitchSection = switchSection;
 switchSection = function(name) {
   _origSwitchSection(name);
-  const coreSections = ['dashboard','tasks','pomodoro','news'];
+  const coreSections = ['dashboard','tasks','jobtracker','knowledge'];
   const moreBtn = document.getElementById('moreTabBtn');
   if (moreBtn) moreBtn.classList.toggle('active', !coreSections.includes(name));
+  syncNavMore(name);
 };
 function getGreeting() {
   const h = new Date().getHours();
@@ -11984,6 +12025,9 @@ let jtFilterStatus = 'all';
 
 function jtStatusClass(st) {
   return {
+    '初次接触':'jt-st-applied','需求确认':'jt-st-read','方案报价':'jt-st-interview',
+    '商务谈判':'jt-st-done','已签约':'jt-st-offer','暂缓':'jt-st-declined','已流失':'jt-st-rejected',
+    // 兼容早期「求职跟踪」时期留下的旧状态值
     '已投递':'jt-st-applied','已读':'jt-st-read','面试中':'jt-st-interview',
     '面试完':'jt-st-done','offer':'jt-st-offer','已拒':'jt-st-rejected','拒绝':'jt-st-declined'
   }[st] || 'jt-st-applied';
@@ -12040,27 +12084,24 @@ function jtRenderMetrics() {
   if (!el) return;
   const all = jobTracker;
   const total = all.length;
-  const today = todayStr();
-  // 本周（周日为周首）
+  // 本周（周日为周首）新增客户
   const now = new Date(); now.setHours(0,0,0,0);
   const dow = now.getDay();
   const weekStart = new Date(now); weekStart.setDate(now.getDate() - dow);
-  const weekStartStr = weekStart.getFullYear() + '-' + String(weekStart.getMonth()+1).padStart(2,'0') + '-' + String(weekStart.getDate()).padStart(2,'0');
-  const weekCount = all.filter(r => (r.date||'') >= weekStartStr && (r.date||'') <= today).length;
-  const interviewing = all.filter(r => r.status === '面试中').length;
-  const offerCount = all.filter(r => r.status === 'offer').length;
-  const readNoReply = all.filter(r => r.status === '已读').length;
-  const applied = all.filter(r => r.status === '已投递').length;
-  const interviewTotal = all.filter(r => r.status === '面试中' || r.status === '面试完' || r.status === 'offer').length;
-  const rate = total > 0 ? Math.round(interviewTotal / total * 100) : 0;
+  const weekStartTs = weekStart.getTime();
+  const weekNew = all.filter(r => (r.createdAt||0) >= weekStartTs).length;
+  const following = all.filter(r => ['初次接触','需求确认','方案报价','商务谈判'].includes(r.status)).length;
+  const negotiating = all.filter(r => r.status === '商务谈判').length;
+  const signed = all.filter(r => r.status === '已签约').length;
+  const rate = total > 0 ? Math.round(signed / total * 100) : 0;
 
   el.innerHTML = '<div class="page-metrics stagger">' +
-    '<div class="pm-card"><div class="pm-val info">' + weekCount + '</div><div class="pm-lbl">本周投递</div><div class="pm-sub">截至今天</div></div>' +
-    '<div class="pm-card"><div class="pm-val">' + total + '</div><div class="pm-lbl">总投递数</div><div class="pm-sub">全部记录</div></div>' +
-    '<div class="pm-card"><div class="pm-val warn">' + interviewing + '</div><div class="pm-lbl">面试中</div><div class="pm-sub">待跟进</div></div>' +
-    '<div class="pm-card"><div class="pm-val acc">' + offerCount + '</div><div class="pm-lbl">offer</div><div class="pm-sub">已收到</div></div>' +
-    '<div class="pm-card"><div class="pm-val danger">' + readNoReply + '</div><div class="pm-lbl">已读未复</div><div class="pm-sub">需跟进</div></div>' +
-    '<div class="pm-card"><div class="pm-val">' + rate + '%</div><div class="pm-lbl">面试转化率</div><div class="pm-sub">面试/' + (applied||total) + '</div></div>' +
+    '<div class="pm-card"><div class="pm-val info">' + weekNew + '</div><div class="pm-lbl">本周新增</div><div class="pm-sub">截至今天</div></div>' +
+    '<div class="pm-card"><div class="pm-val">' + total + '</div><div class="pm-lbl">客户总数</div><div class="pm-sub">全部记录</div></div>' +
+    '<div class="pm-card"><div class="pm-val warn">' + following + '</div><div class="pm-lbl">跟进中</div><div class="pm-sub">待推进</div></div>' +
+    '<div class="pm-card"><div class="pm-val warn">' + negotiating + '</div><div class="pm-lbl">商务谈判</div><div class="pm-sub">临门一脚</div></div>' +
+    '<div class="pm-card"><div class="pm-val acc">' + signed + '</div><div class="pm-lbl">已签约</div><div class="pm-sub">累计成交</div></div>' +
+    '<div class="pm-card"><div class="pm-val">' + rate + '%</div><div class="pm-lbl">签约率</div><div class="pm-sub">签约/总数</div></div>' +
     '</div>';
 }
 
@@ -12100,10 +12141,10 @@ function jtRenderList() {
         (r.note ? '<div class="jt-r-note">' + jtEscape(r.note) + '</div>' : '') +
       '</div>' +
       '<div class="jt-r-meta">' +
-        '<div class="jt-r-date">' + jtEscape(r.date||'-') + '</div>' +
+        '<div class="jt-r-date">' + (r.date ? '预计 ' + jtEscape(r.date) : '-') + '</div>' +
         '<div class="jt-r-channel">' + jtEscape(r.channel||'') + '</div>' +
       '</div>' +
-      '<span class="jt-r-tag ' + jtStatusClass(r.status) + '">' + jtEscape(r.status||'已投递') + '</span>' +
+      '<span class="jt-r-tag ' + jtStatusClass(r.status) + '">' + jtEscape(r.status||'初次接触') + '</span>' +
       '<div class="jt-r-actions">' +
         '<button class="jt-r-btn" title="编辑" onclick="jtEdit(\'' + r.id + '\')">✎</button>' +
         '<button class="jt-r-btn del" title="删除" onclick="jtDelete(\'' + r.id + '\')">🗑</button>' +
@@ -12119,8 +12160,8 @@ function jtSave() {
   const channel = document.getElementById('jtChannel').value;
   const status = document.getElementById('jtStatus').value;
   const note = (document.getElementById('jtNote').value || '').trim();
-  if (!company) { showToast('请填写公司名称'); document.getElementById('jtCompany').focus(); return; }
-  if (!position) { showToast('请填写岗位名称'); document.getElementById('jtPosition').focus(); return; }
+  if (!company) { showToast('请填写客户名称'); document.getElementById('jtCompany').focus(); return; }
+  if (!position) { showToast('请填写需求/产品'); document.getElementById('jtPosition').focus(); return; }
   const now = Date.now();
   if (jtEditingId) {
     const idx = jobTracker.findIndex(r => r.id === jtEditingId);
@@ -12129,10 +12170,10 @@ function jtSave() {
         company, position, date, channel, status, note, updatedAt: now
       });
     }
-    showToast('已更新投递记录');
+    showToast('已更新客户记录');
   } else {
     jobTracker.push({ id: jtUid(), company, position, date, channel, status, note, createdAt: now, updatedAt: now });
-    showToast('已新增投递记录');
+    showToast('已新增客户记录');
   }
   saveAll();
   jtResetForm();
@@ -12149,7 +12190,7 @@ function jtResetForm() {
   document.getElementById('jtNote').value = '';
   jtEditingId = null;
   const title = document.getElementById('jtFormTitle');
-  if (title) title.textContent = '➕ 新增投递';
+  if (title) title.textContent = '➕ 新增客户';
   const hint = document.getElementById('jtEditHint');
   if (hint) hint.style.display = 'none';
 }
@@ -12162,10 +12203,10 @@ function jtEdit(id) {
   document.getElementById('jtPosition').value = r.position || '';
   document.getElementById('jtDate').value = r.date || todayStr();
   document.getElementById('jtChannel').value = r.channel || '其他';
-  document.getElementById('jtStatus').value = r.status || '已投递';
+  document.getElementById('jtStatus').value = r.status || '初次接触';
   document.getElementById('jtNote').value = r.note || '';
   const title = document.getElementById('jtFormTitle');
-  if (title) title.textContent = '✎ 编辑投递';
+  if (title) title.textContent = '✎ 编辑客户';
   const hint = document.getElementById('jtEditHint');
   if (hint) hint.style.display = 'inline';
   document.getElementById('jtCompany').scrollIntoView({ behavior:'smooth', block:'center' });
@@ -12174,13 +12215,13 @@ function jtEdit(id) {
 function jtDelete(id) {
   const r = jobTracker.find(x => x.id === id);
   if (!r) return;
-  if (!confirm('确认删除「' + r.company + ' · ' + r.position + '」的记录？')) return;
+  if (!confirm('确认删除「' + r.company + ' · ' + r.position + '」的客户记录？')) return;
   jobTracker = jobTracker.filter(x => x.id !== id);
   if (jtEditingId === id) jtResetForm();
   saveAll();
   jtRenderMetrics();
   jtRenderList();
-  showToast('已删除投递记录');
+  showToast('已删除客户记录');
 }
 
 function jtClearDate() {
