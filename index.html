@@ -4458,6 +4458,85 @@ body.focus-mode .focus-station {
   .kb-modal { max-height: 92vh; }
   .kb-modal-head, .kb-modal-body, .kb-modal-foot { padding-left: 16px; padding-right: 16px; }
 }
+/* ========== AI 助手模块 ========== */
+.ai-shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ai-side { position: sticky; top: 16px; }
+.ai-side .jt-field { margin-bottom: 10px; }
+.ai-side-title {
+  font-size: 10.5px; color: var(--muted); font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 10px;
+}
+.ai-tip { font-size: 11px; color: var(--muted); line-height: 1.7; margin-top: 10px; }
+.ai-tip a { color: var(--accent); text-decoration: none; }
+.ai-tip b { color: var(--ink); }
+.ai-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.ai-main { display: flex; flex-direction: column; min-height: 420px; }
+.ai-msgs {
+  flex: 1; overflow-y: auto; padding: 4px 2px 14px;
+  max-height: 58vh; min-height: 320px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ai-msg { display: flex; }
+.ai-msg.user { justify-content: flex-end; }
+.ai-bubble {
+  max-width: 84%; padding: 11px 14px; border-radius: 16px;
+  font-size: 13.5px; line-height: 1.72; word-break: break-word;
+}
+.ai-msg.user .ai-bubble {
+  background: var(--accent); color: #fff; border-bottom-right-radius: 5px;
+}
+.ai-msg.ai .ai-bubble {
+  background: var(--surface-2); color: var(--ink);
+  border: 1px solid var(--rule); border-bottom-left-radius: 5px;
+}
+.ai-bubble code {
+  background: rgba(107,91,255,0.12); padding: 1px 5px; border-radius: 5px;
+  font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ai-bubble pre {
+  background: rgba(15,23,42,0.06); padding: 10px 12px; border-radius: 10px;
+  overflow-x: auto; margin: 6px 0; line-height: 1.6;
+}
+.ai-bubble pre code { background: none; padding: 0; }
+.ai-h { font-weight: 700; margin: 4px 0; }
+.ai-typing { color: var(--muted); font-size: 12.5px; }
+.ai-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; min-height: 300px; color: var(--muted); text-align: center;
+}
+.ai-empty-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.ai-quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 520px; }
+.ai-quick button {
+  padding: 7px 13px; font-size: 12px; border-radius: 999px; cursor: pointer;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule);
+  font-family: var(--font-body); transition: all 0.15s ease;
+}
+.ai-quick button:hover { border-color: var(--accent); color: var(--accent); }
+.ai-compose {
+  display: flex; gap: 10px; align-items: flex-end;
+  border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 4px;
+}
+.ai-compose textarea {
+  flex: 1; resize: none; padding: 11px 14px; font-size: 13.5px; line-height: 1.6;
+  color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--rule); border-radius: 14px; outline: none;
+  font-family: var(--font-body); min-height: 46px; max-height: 160px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ai-compose textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.ai-send {
+  padding: 12px 22px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+  border-radius: 14px; background: var(--accent); color: #fff;
+  box-shadow: 0 4px 12px rgba(107,91,255,0.28);
+  font-family: var(--font-body); transition: all 0.15s ease;
+}
+.ai-send:hover:not(:disabled) { transform: translateY(-1px); }
+.ai-send:disabled { opacity: 0.55; cursor: default; }
+@media (max-width: 900px) {
+  .ai-shell { grid-template-columns: 1fr; }
+  .ai-side { position: static; }
+  .ai-msgs { max-height: 52vh; }
+}
 </style>
 </head>
 <body>
@@ -4507,6 +4586,7 @@ body.focus-mode .focus-station {
     </div>
     <div class="nav-items">
       <div class="nav-item active" data-section="dashboard"><span class="nav-icon">◈</span> 仪表盘</div>
+      <div class="nav-item" data-section="ai"><span class="nav-icon">🤖</span> AI 助手</div>
       <div class="nav-item" data-section="tasks"><span class="nav-icon">✓</span> 任务管理</div>
       <div class="nav-item" data-section="jobtracker"><span class="nav-icon">💼</span> 客户台账</div>
       <div class="nav-item" data-section="knowledge"><span class="nav-icon">📖</span> 知识库</div>
@@ -5261,6 +5341,56 @@ body.focus-mode .focus-station {
       </div>
     </div>
 
+    <!-- ===================== AI 助手 · 多模型 ===================== -->
+    <section class="section" id="ai">
+      <h1 class="page-title">🤖 AI 助手</h1>
+      <p class="page-sub">DeepSeek · Kimi · 硅基流动 · OpenRouter 可直连 · 智谱/豆包需中转 · Key 只存本机</p>
+
+      <div class="ai-shell">
+        <!-- 左侧：模型与 Key 配置 -->
+        <div class="jt-card ai-side">
+          <div class="ai-side-title">模型配置</div>
+          <div class="jt-field">
+            <label>平台</label>
+            <select id="aiProvider" onchange="aiSwitchProvider()">
+              <option value="deepseek">DeepSeek</option>
+            </select>
+          </div>
+          <div class="jt-field">
+            <label>模型名</label>
+            <input type="text" id="aiModel" list="aiModelList" placeholder="模型名 / 接入点 ID" autocomplete="off">
+            <datalist id="aiModelList"></datalist>
+          </div>
+          <div class="jt-field">
+            <label>接口地址</label>
+            <input type="text" id="aiBase" placeholder="https://…/v1" autocomplete="off">
+          </div>
+          <div class="jt-field">
+            <label>API Key</label>
+            <input type="password" id="aiKey" placeholder="粘贴你的 API Key" autocomplete="off">
+          </div>
+          <div class="ai-actions">
+            <button class="jt-btn primary" onclick="aiSaveConfig()">保存配置</button>
+            <button class="jt-btn ghost" onclick="aiTest()">测试连接</button>
+            <button class="jt-btn ghost" onclick="aiNewChat()">新对话</button>
+          </div>
+          <div class="ai-tip" id="aiKeyTip"></div>
+          <div class="ai-tip" style="border-top:1px solid var(--rule);padding-top:10px;margin-top:14px">
+            <b>说明：</b>账号里的积分/余额要通过「API Key」才能被程序调用，网页版会员和 API 额度通常分开。Key 只保存在这台设备，换设备需重新填。
+          </div>
+        </div>
+
+        <!-- 右侧：对话区 -->
+        <div class="jt-card ai-main">
+          <div class="ai-msgs" id="aiMsgs"></div>
+          <div class="ai-compose">
+            <textarea id="aiInput" rows="2" placeholder="问点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+            <button class="ai-send" id="aiSendBtn" onclick="aiSend()">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
 <section class="section" id="settings">
       <h1 class="page-title">设置</h1>
       <p class="page-sub">数据管理 · 主题 · 壁纸 · 导出备份</p>
@@ -5412,8 +5542,8 @@ body.focus-mode .focus-station {
     <div class="mobile-nav-items">
       <div class="mn-item active" data-section="dashboard"><span class="mn-icon">◈</span>仪表盘</div>
       <div class="mn-item" data-section="tasks"><span class="mn-icon">✓</span>任务</div>
+      <div class="mn-item" data-section="ai"><span class="mn-icon">🤖</span>AI</div>
       <div class="mn-item" data-section="jobtracker"><span class="mn-icon">💼</span>客户</div>
-      <div class="mn-item" data-section="knowledge"><span class="mn-icon">📖</span>知识</div>
       <div class="mn-item" id="moreTabBtn"><span class="mn-icon">⋯</span>更多</div>
     </div>
   </nav>
@@ -5422,6 +5552,7 @@ body.focus-mode .focus-station {
     <div class="more-sheet-grip"></div>
     <div class="more-sheet-title">所有模块</div>
     <div class="more-sheet-grid" id="moreSheetGrid">
+      <div class="ms-item" data-section="ai"><span class="ms-icon">🤖</span><span class="ms-label">AI 助手</span></div>
       <div class="ms-item" data-section="pomodoro"><span class="ms-icon">◐</span><span class="ms-label">番茄钟</span></div>
       <div class="ms-item" data-section="news"><span class="ms-icon">❖</span><span class="ms-label">资讯日报</span></div>
       <div class="ms-item" data-section="topics"><span class="ms-icon">◆</span><span class="ms-label">热点追踪</span></div>
@@ -5983,7 +6114,7 @@ const SECTION_NAMES = {
   dashboard:'仪表盘', tasks:'任务管理', pomodoro:'番茄钟', habits:'习惯打卡',
   life:'生活管理', feynman:'费曼练习', media:'自媒体', topics:'热点追踪',
   news:'资讯日报', review:'每日复盘', stats:'数据统计', achievements:'成就徽章',
-  huangli:'黄道吉日', liunian:'流年运势', horoscope:'星座运势', mahjong:'麻将运势', jobtracker:'客户台账', knowledge:'知识库', settings:'设置'
+  huangli:'黄道吉日', liunian:'流年运势', horoscope:'星座运势', mahjong:'麻将运势', jobtracker:'客户台账', knowledge:'知识库', ai:'AI 助手', settings:'设置'
 };
 function updateTopbarBadge() {
   const today = todayStr();
@@ -5998,6 +6129,7 @@ function updateTopbarBadge() {
 // 侧边栏模块索引（别名可以让「黄」匹配「黄道吉日」，「复盘」匹配「每日复盘」）
 const SEARCH_SECTIONS = [
   { id:'dashboard', name:'仪表盘', icon:'◈', aliases:['首页','dash','概览','home'] },
+  { id:'ai',        name:'AI 助手', icon:'🤖', aliases:['ai','助手','聊天','对话','deepseek','kimi','智谱','豆包','模型','gpt'] },
   { id:'tasks',     name:'任务管理', icon:'✓', aliases:['任务','待办','todo','task','事项','工作'] },
   { id:'pomodoro',  name:'番茄钟',   icon:'◐', aliases:['番茄','专注','pomo','计时','倒计时'] },
   { id:'habits',    name:'习惯打卡', icon:'◉', aliases:['习惯','打卡','habit','健身','跑步','喝水','运动'] },
@@ -6236,7 +6368,7 @@ function sectionName(id){
   return ({tasks:'任务管理',habits:'习惯打卡',news:'资讯日报',topics:'热点追踪',
     dashboard:'仪表盘',pomodoro:'番茄钟',life:'生活管理',feynman:'费曼练习',
     media:'自媒体',review:'每日复盘',stats:'数据统计',huangli:'黄道吉日',liunian:'流年运势',
-    horoscope:'星座运势',mahjong:'麻将运势',jobtracker:'客户台账',knowledge:'知识库',settings:'设置'})[id]||'工作台';
+    horoscope:'星座运势',mahjong:'麻将运势',jobtracker:'客户台账',knowledge:'知识库',ai:'AI 助手',settings:'设置'})[id]||'工作台';
 }
 // 点击页面其他地方时收起下拉
 document.addEventListener('click', function(e){
@@ -6630,6 +6762,7 @@ function switchSection(name) {
   if (name === 'period') renderPeriodSection();
   if (name === 'liunian') renderLiunianSection();
   if (name === 'jobtracker') renderJobTracker();
+  if (name === 'ai') renderAIAssistant();
   if (name === 'knowledge') renderKnowledge();
   if (name === 'tasks') { renderTaskProjectSelect(); renderTasks(); renderSavedFiltersBar(); }
   window.scrollTo(0, 0);
@@ -6685,7 +6818,7 @@ try { if (localStorage.getItem('wb4_nav_more_open') === '1') toggleNavMore(true)
 const _origSwitchSection = switchSection;
 switchSection = function(name) {
   _origSwitchSection(name);
-  const coreSections = ['dashboard','tasks','jobtracker','knowledge'];
+  const coreSections = ['dashboard','tasks','ai','jobtracker'];
   const moreBtn = document.getElementById('moreTabBtn');
   if (moreBtn) moreBtn.classList.toggle('active', !coreSections.includes(name));
   syncNavMore(name);
@@ -8915,6 +9048,318 @@ document.querySelectorAll('.hot-tab').forEach(tab => {
     tab.addEventListener('click', () => toggleHotTab(tab.dataset.platform));
   }
 });
+/* =====================================================================
+ * AI 助手：多平台 OpenAI 兼容直连
+ * 配置与对话只保存在本机 localStorage（wb4_ai_config / wb4_ai_chat）
+ * 源码中不含任何 API Key；换设备需重新填写
+ * ===================================================================== */
+const AI_PROVIDERS = {
+  deepseek: {
+    name: 'DeepSeek（可直连）', base: 'https://api.deepseek.com/v1',
+    models: ['deepseek-chat', 'deepseek-reasoner'],
+    site: 'https://platform.deepseek.com/api_keys',
+    tip: '在 DeepSeek 开放平台创建 API Key，账户余额通用。'
+  },
+  moonshot: {
+    name: 'Kimi（可直连）', base: 'https://api.moonshot.cn/v1',
+    models: ['kimi-k2-0905-preview', 'moonshot-v1-32k', 'moonshot-v1-8k'],
+    site: 'https://platform.moonshot.cn/console/api-keys',
+    tip: '在 Kimi 开放平台创建 API Key。'
+  },
+  siliconflow: {
+    name: '硅基流动（聚合·可直连）', base: 'https://api.siliconflow.cn/v1',
+    models: ['deepseek-ai/DeepSeek-V3', 'Qwen/Qwen2.5-72B-Instruct', 'THUDM/GLM-4-9B-0414', 'moonshotai/Kimi-K2-Instruct'],
+    site: 'https://cloud.siliconflow.cn/account/ak',
+    tip: '一个 Key 可调 DeepSeek / Qwen / GLM / Kimi 等多家模型，模型名按平台文档填。'
+  },
+  openrouter: {
+    name: 'OpenRouter（聚合·可直连）', base: 'https://openrouter.ai/api/v1',
+    models: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'google/gemini-2.0-flash-001', 'deepseek/deepseek-chat'],
+    site: 'https://openrouter.ai/keys',
+    tip: '海外聚合平台，一个 Key 调 GPT / Claude / Gemini 等，按量付费。'
+  },
+  zhipu: {
+    name: '智谱 GLM（需中转）', base: 'https://open.bigmodel.cn/api/paas/v4',
+    models: ['glm-4-flash', 'glm-4-plus', 'glm-4.5'],
+    site: 'https://open.bigmodel.cn/usercenter/apikeys',
+    blocked: true,
+    tip: '官方接口不允浏览器直连，需把「接口地址」换成你自己的中转地址，或改用「硅基流动」调 GLM。'
+  },
+  doubao: {
+    name: '豆包·火山方舟（需中转）', base: 'https://ark.cn-beijing.volces.com/api/v3',
+    models: ['doubao-seed-1-6-250615', 'doubao-1-5-pro-32k-250115'],
+    site: 'https://console.volcengine.com/ark',
+    blocked: true,
+    tip: '官方接口不允浏览器直连，需自建中转；模型名建议填方舟的 ep- 接入点 ID。'
+  },
+  custom: {
+    name: '自定义（OpenAI 兼容）', base: '',
+    models: [],
+    site: '',
+    tip: '填任意兼容 /chat/completions 且允许跨域的地址与模型名。'
+  }
+};
+let aiCfg = DB.get('ai_config', null) || { provider: 'deepseek', keys: {}, models: {}, bases: {} };
+aiCfg.keys = aiCfg.keys || {};
+aiCfg.models = aiCfg.models || {};
+aiCfg.bases = aiCfg.bases || {};
+let aiChat = DB.get('ai_chat', []) || [];
+let aiBusy = false;
+
+function aiProviderDef() { return AI_PROVIDERS[aiCfg.provider] || AI_PROVIDERS.deepseek; }
+function aiBaseUrl() {
+  const custom = (aiCfg.bases[aiCfg.provider] || '').trim();
+  return (custom || aiProviderDef().base || '').replace(/\/+$/, '');
+}
+function aiModelName() {
+  return (aiCfg.models[aiCfg.provider] || aiProviderDef().models[0] || '').trim();
+}
+function aiApiKey() { return (aiCfg.keys[aiCfg.provider] || '').trim(); }
+
+function renderAIAssistant() {
+  const sel = document.getElementById('aiProvider');
+  if (!sel) return;
+  if (!sel.dataset.filled) {
+    sel.innerHTML = Object.keys(AI_PROVIDERS).map(function(k) {
+      return '<option value="' + k + '">' + AI_PROVIDERS[k].name + '</option>';
+    }).join('');
+    sel.dataset.filled = '1';
+  }
+  sel.value = aiCfg.provider;
+  aiFillFields();
+  aiRenderMsgs();
+}
+
+function aiFillFields() {
+  const def = aiProviderDef();
+  const modelInput = document.getElementById('aiModel');
+  const list = document.getElementById('aiModelList');
+  const baseInput = document.getElementById('aiBase');
+  const keyInput = document.getElementById('aiKey');
+  const tip = document.getElementById('aiKeyTip');
+  if (list) list.innerHTML = def.models.map(function(m) { return '<option value="' + m + '"></option>'; }).join('');
+  if (modelInput) modelInput.value = aiCfg.models[aiCfg.provider] || def.models[0] || '';
+  if (baseInput) baseInput.value = aiCfg.bases[aiCfg.provider] || def.base || '';
+  if (keyInput) keyInput.value = aiCfg.keys[aiCfg.provider] || '';
+  if (tip) {
+    let h = escHtml(def.tip || '');
+    if (def.site) h += ' <a href="' + def.site + '" target="_blank" rel="noopener">去申请 Key ↗</a>';
+    if (def.blocked) h = '<span style="color:var(--gold);font-weight:600">⚠ 浏览器直连会被拦</span><br>' + h;
+    h += '<br>Key 只保存在这台设备，不上传到任何地方。';
+    tip.innerHTML = h;
+  }
+}
+
+function aiCapture() {
+  const keyInput = document.getElementById('aiKey');
+  if (!keyInput) return;
+  const modelInput = document.getElementById('aiModel');
+  const baseInput = document.getElementById('aiBase');
+  aiCfg.keys[aiCfg.provider] = keyInput.value.trim();
+  aiCfg.models[aiCfg.provider] = modelInput ? modelInput.value.trim() : '';
+  aiCfg.bases[aiCfg.provider] = baseInput ? baseInput.value.trim() : '';
+}
+
+function aiSwitchProvider() {
+  aiCapture();
+  const sel = document.getElementById('aiProvider');
+  aiCfg.provider = sel ? sel.value : 'deepseek';
+  DB.set('ai_config', aiCfg);
+  aiFillFields();
+}
+
+function aiSaveConfig() {
+  aiCapture();
+  DB.set('ai_config', aiCfg);
+  showToast('配置已保存在本机');
+}
+
+function aiAsk(text) {
+  const input = document.getElementById('aiInput');
+  if (!input) return;
+  input.value = text;
+  aiSend();
+}
+
+function aiNewChat() {
+  if (aiChat.length && !confirm('清空当前对话？')) return;
+  aiChat = [];
+  DB.set('ai_chat', aiChat);
+  aiRenderMsgs();
+}
+
+/* 极简 Markdown 渲染：先转义再处理，代码块不做换行替换 */
+function aiMd(src) {
+  const parts = String(src || '').split('```');
+  return parts.map(function(p, i) {
+    if (i % 2 === 1) return '<pre><code>' + escHtml(p.replace(/^\n/, '')) + '</code></pre>';
+    let h = escHtml(p);
+    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/^#{1,3}\s*(.+)$/gm, '<div class="ai-h">$1</div>');
+    h = h.replace(/\n/g, '<br>');
+    return h;
+  }).join('');
+}
+
+function aiRenderMsgs() {
+  const el = document.getElementById('aiMsgs');
+  if (!el) return;
+  if (!aiChat.length) {
+    el.innerHTML = [
+      '<div class="ai-empty">',
+      '<div class="ai-empty-title">今天想聊点什么？</div>',
+      '<div class="ai-empty-sub">先在左侧选平台、填 API Key，然后直接提问</div>',
+      '<div class="ai-quick">',
+      '<button onclick="aiAsk(\'帮我写一段飞书开场白，面向 50 人规模的制造业客户\')">写客户开场白</button>',
+      '<button onclick="aiAsk(\'客户说我们现在用免费版就够了，怎么回应？\')">应对客户异议</button>',
+      '<button onclick="aiAsk(\'帮我把这周的客户跟进情况整理成周报\')">整理周报</button>',
+      '<button onclick="aiAsk(\'从销售角度说三点飞书和钉钉的核心差异\')">竞品对比</button>',
+      '</div></div>'
+    ].join('');
+    return;
+  }
+  el.innerHTML = aiChat.map(function(m) {
+    const isUser = m.role === 'user';
+    return '<div class="ai-msg ' + (isUser ? 'user' : 'ai') + '"><div class="ai-bubble">' +
+      (isUser ? escHtml(m.content).replace(/\n/g, '<br>') : aiMd(m.content)) +
+      '</div></div>';
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function aiTest() {
+  aiCapture();
+  DB.set('ai_config', aiCfg);
+  const base = aiBaseUrl(), key = aiApiKey(), model = aiModelName();
+  if (!base) { showToast('请先填写接口地址'); return; }
+  if (!key) { showToast('请先填写 API Key'); return; }
+  if (!model) { showToast('请先填写模型名'); return; }
+  showToast('正在测试连接…');
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: model, max_tokens: 16,
+        messages: [{ role: 'user', content: '回复“连接成功”四个字' }]
+      })
+    });
+    const txt = await res.text();
+    if (!res.ok) { showToast('失败 ' + res.status + '：' + txt.slice(0, 70)); return; }
+    let content = '';
+    try { content = JSON.parse(txt).choices[0].message.content || ''; } catch (e) { content = txt.slice(0, 50); }
+    showToast('连接成功：' + String(content).slice(0, 40));
+  } catch (err) {
+    showToast('连接失败：' + ((err && err.message) || err) + '（可能是该平台不允许浏览器直连）');
+  }
+}
+
+async function aiSend() {
+  if (aiBusy) return;
+  const input = document.getElementById('aiInput');
+  if (!input) return;
+  const text = (input.value || '').trim();
+  if (!text) return;
+
+  aiCapture();
+  DB.set('ai_config', aiCfg);
+  const base = aiBaseUrl(), key = aiApiKey(), model = aiModelName();
+  if (!key) { showToast('请先在左侧填写 API Key'); document.getElementById('aiKey')?.focus(); return; }
+  if (!base || !model) { showToast('请先填写接口地址和模型名'); return; }
+
+  aiChat.push({ role: 'user', content: text, ts: Date.now() });
+  DB.set('ai_chat', aiChat);
+  input.value = '';
+  aiRenderMsgs();
+
+  const msgsEl = document.getElementById('aiMsgs');
+  const wrap = document.createElement('div');
+  wrap.className = 'ai-msg ai';
+  wrap.innerHTML = '<div class="ai-bubble"><span class="ai-typing">思考中…</span></div>';
+  if (msgsEl) { msgsEl.appendChild(wrap); msgsEl.scrollTop = msgsEl.scrollHeight; }
+  const bubble = wrap.querySelector('.ai-bubble');
+
+  aiBusy = true;
+  const btn = document.getElementById('aiSendBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '生成中'; }
+
+  // 只带最近 12 轮上下文，避免请求过大
+  const history = aiChat.filter(function(m) { return m.role === 'user' || m.role === 'assistant'; })
+    .slice(-12).map(function(m) { return { role: m.role, content: m.content }; });
+  const payloadMsgs = [{
+    role: 'system',
+    content: '你是 elio 工作台里的中文助手，服务对象是做企业办公协同产品（飞书）的销售。回答要简洁、直接、可执行，多用短句和分点，不要客套话。'
+  }].concat(history);
+
+  let acc = '';
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: model, stream: true, messages: payloadMsgs })
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error('HTTP ' + res.status + ' ' + t.slice(0, 160));
+    }
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      const data = await res.json();
+      acc = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+      bubble.innerHTML = aiMd(acc || '（没有返回内容）');
+    } else {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += decoder.decode(chunk.value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (line.indexOf('data:') !== 0) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const j = JSON.parse(payload);
+            const d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            if (d) {
+              acc += d;
+              bubble.innerHTML = aiMd(acc);
+              if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+            }
+          } catch (e) { /* 半包数据，忽略 */ }
+        }
+      }
+      if (!acc) {
+        acc = '（没有收到内容：可能是模型名不对，或该接口不支持浏览器直连）';
+        bubble.textContent = acc;
+      } else {
+        bubble.innerHTML = aiMd(acc);
+      }
+    }
+    if (acc && acc.indexOf('（没有收到内容') !== 0) {
+      aiChat.push({ role: 'assistant', content: acc, ts: Date.now() });
+      DB.set('ai_chat', aiChat);
+    }
+  } catch (err) {
+    const m = String((err && err.message) || err);
+    bubble.innerHTML = aiMd('**连接失败**：' + m +
+      '\n\n常见原因：1) API Key 填错或没余额；2) 模型名不对；3) 该平台不允许浏览器直连（跨域）。' +
+      '可以先用 DeepSeek 试试，或换成支持直连的模型。');
+  } finally {
+    aiBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '发送'; }
+    if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+}
+
+document.getElementById('aiInput')?.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(); }
+});
+
 // ===== 性能工具：标签页可见性检查 =====
 function isTabVisible() {
   return !document.hidden;
