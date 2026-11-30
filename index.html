@@ -5344,7 +5344,7 @@ body.focus-mode .focus-station {
     <!-- ===================== AI 助手 · 多模型 ===================== -->
     <section class="section" id="ai">
       <h1 class="page-title">🤖 AI 助手</h1>
-      <p class="page-sub">DeepSeek · Kimi · 硅基流动 · OpenRouter 可直连 · 智谱/豆包需中转 · Key 只存本机</p>
+      <p class="page-sub">DeepSeek · Kimi · 硅基流动 · OpenRouter 可直连 · 智谱/豆包走自建中转 · Key 只存本机</p>
 
       <div class="ai-shell">
         <!-- 左侧：模型与 Key 配置 -->
@@ -9079,18 +9079,16 @@ const AI_PROVIDERS = {
     tip: '海外聚合平台，一个 Key 调 GPT / Claude / Gemini 等，按量付费。'
   },
   zhipu: {
-    name: '智谱 GLM（需中转）', base: 'https://open.bigmodel.cn/api/paas/v4',
+    name: '智谱 GLM（走中转）', base: '',
     models: ['glm-4-flash', 'glm-4-plus', 'glm-4.5'],
     site: 'https://open.bigmodel.cn/usercenter/apikeys',
-    blocked: true,
-    tip: '官方接口不允浏览器直连，需把「接口地址」换成你自己的中转地址，或改用「硅基流动」调 GLM。'
+    tip: '「接口地址」填你的中转地址加 /zhipu，如 https://elio-proxy.xxx.workers.dev/zhipu；Key 填你设置的中转口令。'
   },
   doubao: {
-    name: '豆包·火山方舟（需中转）', base: 'https://ark.cn-beijing.volces.com/api/v3',
+    name: '豆包·方舟（走中转）', base: '',
     models: ['doubao-seed-1-6-250615', 'doubao-1-5-pro-32k-250115'],
     site: 'https://console.volcengine.com/ark',
-    blocked: true,
-    tip: '官方接口不允浏览器直连，需自建中转；模型名建议填方舟的 ep- 接入点 ID。'
+    tip: '「接口地址」填你的中转地址加 /doubao；Key 填中转口令；模型名建议填方舟的 ep- 接入点 ID。'
   },
   custom: {
     name: '自定义（OpenAI 兼容）', base: '',
